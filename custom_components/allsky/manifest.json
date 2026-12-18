@@ -1,0 +1,12 @@
+{
+  "domain": "allsky",
+  "name": "Allsky",
+  "codeowners": ["@jan-tdy"],
+  "config_flow": true,
+  "documentation": "https://github.com/jan-tdy/allsky-ha-integration",
+  "integration_type": "hub",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/jan-tdy/allsky-ha-integration/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
