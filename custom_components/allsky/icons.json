@@ -1,0 +1,15 @@
+{
+  "entity": {
+    "button": {
+      "start_capture": { "default": "mdi:play" },
+      "stop_capture": { "default": "mdi:stop" }
+    },
+    "image": {
+      "keogram": { "default": "mdi:chart-timeline" },
+      "startrails": { "default": "mdi:orbit" }
+    },
+    "sensor": {
+      "status": { "default": "mdi:weather-night" }
+    }
+  }
+}

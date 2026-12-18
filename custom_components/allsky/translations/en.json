@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to the Allsky add-on",
+        "description": "Normally the add-on is found automatically. Enter its address and the API token from `/data/allsky-ha-api-token` only if it is not.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
+          "token": "API token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Allsky add-on",
+        "description": "Do you want to add the Allsky add-on to Home Assistant?"
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Allsky",
+        "description": "The Allsky add-on rejected the stored token. Enter the current API token.",
+        "data": {
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication"
+    },
+    "abort": {
+      "already_configured": "Device is already configured",
+      "cannot_connect": "Failed to connect",
+      "invalid_auth": "Invalid authentication",
+      "reauth_successful": "Re-authentication was successful"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "capturing": {
+        "name": "Capturing"
+      }
+    },
+    "button": {
+      "start_capture": {
+        "name": "Start capture"
+      },
+      "stop_capture": {
+        "name": "Stop capture"
+      },
+      "restart_capture": {
+        "name": "Restart capture"
+      }
+    },
+    "camera": {
+      "sky": {
+        "name": "Sky"
+      }
+    },
+    "image": {
+      "keogram": {
+        "name": "Keogram"
+      },
+      "startrails": {
+        "name": "Startrails"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Status"
+      },
+      "last_image": {
+        "name": "Last image"
+      },
+      "version": {
+        "name": "Allsky version"
+      }
+    }
+  }
+}

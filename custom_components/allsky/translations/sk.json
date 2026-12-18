@@ -1,0 +1,78 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Pripojenie k add-onu Allsky",
+        "description": "Add-on sa zvyčajne nájde automaticky. Adresu a API token zo súboru `/data/allsky-ha-api-token` zadaj len ak sa nenašiel.",
+        "data": {
+          "host": "Hostiteľ",
+          "port": "Port",
+          "token": "API token"
+        }
+      },
+      "hassio_confirm": {
+        "title": "Add-on Allsky",
+        "description": "Chceš pridať add-on Allsky do Home Assistant?"
+      },
+      "reauth_confirm": {
+        "title": "Znovu overiť Allsky",
+        "description": "Add-on Allsky odmietol uložený token. Zadaj aktuálny API token.",
+        "data": {
+          "token": "API token"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Pripojenie zlyhalo",
+      "invalid_auth": "Neplatné overenie"
+    },
+    "abort": {
+      "already_configured": "Zariadenie je už nastavené",
+      "cannot_connect": "Pripojenie zlyhalo",
+      "invalid_auth": "Neplatné overenie",
+      "reauth_successful": "Opätovné overenie bolo úspešné"
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "capturing": {
+        "name": "Snímanie"
+      }
+    },
+    "button": {
+      "start_capture": {
+        "name": "Spustiť snímanie"
+      },
+      "stop_capture": {
+        "name": "Zastaviť snímanie"
+      },
+      "restart_capture": {
+        "name": "Reštartovať snímanie"
+      }
+    },
+    "camera": {
+      "sky": {
+        "name": "Obloha"
+      }
+    },
+    "image": {
+      "keogram": {
+        "name": "Keogram"
+      },
+      "startrails": {
+        "name": "Hviezdne stopy"
+      }
+    },
+    "sensor": {
+      "status": {
+        "name": "Stav"
+      },
+      "last_image": {
+        "name": "Posledný snímok"
+      },
+      "version": {
+        "name": "Verzia Allsky"
+      }
+    }
+  }
+}
