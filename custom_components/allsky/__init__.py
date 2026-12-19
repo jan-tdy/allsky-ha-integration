@@ -6,8 +6,18 @@ from homeassistant.const import CONF_HOST, CONF_PORT, Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
-from .api import AllskyApi
-from .const import CONF_TOKEN
+from .api import AllskyApi, AllskyNativeApi
+from .const import (
+    CONF_IMAGE_FILE,
+    CONF_MODE,
+    CONF_PASSWORD,
+    CONF_TOKEN,
+    CONF_USERNAME,
+    CONF_WEB_PORT,
+    DEFAULT_IMAGE_FILE,
+    DEFAULT_WEB_PORT,
+    MODE_NATIVE,
+)
 from .coordinator import AllskyConfigEntry, AllskyCoordinator
 
 PLATFORMS = [
@@ -21,12 +31,21 @@ PLATFORMS = [
 
 async def async_setup_entry(hass: HomeAssistant, entry: AllskyConfigEntry) -> bool:
     """Set up Allsky from a config entry."""
-    api = AllskyApi(
-        async_get_clientsession(hass),
-        entry.data[CONF_HOST],
-        entry.data[CONF_PORT],
-        entry.data[CONF_TOKEN],
-    )
+    session = async_get_clientsession(hass)
+    data = entry.data
+    api: AllskyApi | AllskyNativeApi
+    if data.get(CONF_MODE) == MODE_NATIVE:
+        api = AllskyNativeApi(
+            session,
+            data[CONF_HOST],
+            data[CONF_PORT],
+            data[CONF_USERNAME],
+            data[CONF_PASSWORD],
+            data.get(CONF_WEB_PORT, DEFAULT_WEB_PORT),
+            data.get(CONF_IMAGE_FILE, DEFAULT_IMAGE_FILE),
+        )
+    else:
+        api = AllskyApi(session, data[CONF_HOST], data[CONF_PORT], data[CONF_TOKEN])
     coordinator = AllskyCoordinator(hass, entry, api)
     await coordinator.async_config_entry_first_refresh()
     entry.runtime_data = coordinator

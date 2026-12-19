@@ -29,13 +29,13 @@ async def async_setup_entry(
 ) -> None:
     """Set up Allsky sensors and keep adding sensors for new variables."""
     coordinator = entry.runtime_data
-    async_add_entities(
-        [
-            AllskyStatusSensor(coordinator),
-            AllskyLastImageSensor(coordinator),
-            AllskyVersionSensor(coordinator),
-        ]
-    )
+    sensors: list[SensorEntity] = [
+        AllskyStatusSensor(coordinator),
+        AllskyLastImageSensor(coordinator),
+    ]
+    if coordinator.api.supports_version:
+        sensors.append(AllskyVersionSensor(coordinator))
+    async_add_entities(sensors)
 
     known: set[str] = set()
 

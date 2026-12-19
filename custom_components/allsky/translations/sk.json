@@ -2,12 +2,11 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pripojenie k Allsky",
-        "description": "Allsky sa zvyčajne nájde automaticky. Inak zadaj jeho adresu, port (8099) a API token: token vypíše inštalátor, resp. je v `/data/allsky-ha-api-token` pre add-on.",
-        "data": {
-          "host": "Hostiteľ",
-          "port": "Port",
-          "token": "API token"
+        "title": "Pridať Allsky",
+        "description": "Ku ktorému Allsky sa chceš pripojiť?",
+        "menu_options": {
+          "native": "Allsky na Raspberry Pi OS (pôvodný Allsky)",
+          "addon": "Add-on Allsky (token zadám ručne)"
         }
       },
       "hassio_confirm": {
@@ -16,15 +15,30 @@
       },
       "reauth_confirm": {
         "title": "Znovu overiť Allsky",
-        "description": "Allsky odmietlo uložený token. Zadaj aktuálny API token.",
+        "description": "Allsky odmietlo uložené prihlasovacie údaje. Zadaj aktuálny API token (add-on) alebo heslo (pôvodný Allsky).",
         "data": {
-          "token": "API token"
+          "token": "API token",
+          "password": "Heslo"
         }
       },
-      "zeroconf_confirm": {
-        "title": "Nájdený Allsky",
-        "description": "Na {host} bolo nájdené Allsky API. Zadaj API token vypísaný inštalátorom (je aj v `/etc/allsky-ha-api/token` na tom zariadení).",
+      "native": {
+        "title": "Pripojenie k Allsky",
+        "description": "Vlastné API Allsky počúva na porte 8090 a v predvolenom stave len na samotnom Pi, pozri README integrácie. Použi meno a heslo z WebUI Allsky. Obrázok sa číta z webservera Allsky (port 80), názov súboru je ten nastavený v Allsky (zvyčajne image.jpg).",
         "data": {
+          "host": "Hostiteľ",
+          "port": "Port API",
+          "username": "Používateľ",
+          "password": "Heslo",
+          "web_port": "Port webservera",
+          "image_file": "Názov súboru obrázka"
+        }
+      },
+      "addon": {
+        "title": "Pripojenie k add-onu Allsky",
+        "description": "Add-on sa zvyčajne nájde automaticky. Inak zadaj jeho adresu, port (8099) a API token zo súboru `/data/allsky-ha-api-token`.",
+        "data": {
+          "host": "Hostiteľ",
+          "port": "Port",
           "token": "API token"
         }
       }

@@ -1,61 +1,74 @@
 # Allsky for Home Assistant
 
-Unofficial Home Assistant integration for [Allsky](https://github.com/AllskyTeam/allsky).
-It talks to the REST API of either
+Unofficial Home Assistant integration for [Allsky](https://github.com/AllskyTeam/allsky). It works with
 
-- the [allsky-ha add-on](https://github.com/jan-tdy/allsky-ha) (0.8.0 or newer), which runs Allsky inside Home Assistant OS, or
-- a [standalone API](https://github.com/jan-tdy/allsky-ha/tree/main/standalone) installed next to the original Allsky on Raspberry Pi OS, while Home Assistant runs on another machine (add-on 0.8.1 or newer repository).
+- **an original Allsky install** (Raspberry Pi OS, Home Assistant anywhere on the network), through Allsky's own API, or
+- **the [allsky-ha add-on](https://github.com/jan-tdy/allsky-ha)** (0.8.0 or newer), which runs Allsky inside Home Assistant OS and adds an API with every Allsky variable.
 
 Not affiliated with or endorsed by the Allsky Team.
 
 ## What you get
 
-| Entity | Description |
-|---|---|
-| `camera.allsky` | Latest captured image |
-| `image.allsky_keogram`, `image.allsky_startrails` | Newest keogram and startrails of the last nights |
-| `binary_sensor.allsky_capturing` | On while Allsky is running and capturing |
-| `sensor.allsky_status`, `sensor.allsky_last_image`, `sensor.allsky_allsky_version` | Allsky status text, time of the last image, installed release |
-| One sensor per Allsky variable | Everything Allsky's overlay and Publish Data know: core values (exposure, gain, mean, day/night, ...) and the data of every module, including your own. New variables appear on their own |
-| `button.allsky_start_capture`, `..._stop_capture`, `..._restart_capture` | Control the capture service |
+| Entity | Original Allsky | Add-on |
+|---|---|---|
+| `camera.allsky`: latest image | yes | yes |
+| `binary_sensor.allsky_capturing` | yes | yes |
+| `sensor.allsky_status`, `sensor.allsky_last_image` | yes | yes |
+| `button.allsky_start_capture`, `..._restart_capture` | yes | yes |
+| `button.allsky_stop_capture` | no | yes |
+| `sensor.allsky_allsky_version` | no | yes |
+| `image.allsky_keogram`, `image.allsky_startrails` | no | yes |
+| One sensor per Allsky variable (exposure, gain, module data such as SQM or dew heater) | no | yes |
 
-Sensors get a unit and device class where Allsky tells us the type (temperature, file size, percentages, exposure time).
-Text, date and on/off variables are created disabled; enable the ones you want under
-*Settings → Devices & services → Allsky → entities*.
-
-Stopping capture from Home Assistant keeps it stopped until you press **Start** or restart the add-on.
+Original Allsky's own API does not offer the "no" rows, see [Limits](#limits-of-allskys-own-api).
+The add-on exposes variables as sensors with units and device classes where Allsky tells us the type.
+Text, date and on/off variables are created disabled; enable them under *Settings → Devices & services → Allsky → entities*.
+If the Dew Heater module is enabled, its values (dew point, margin, heater state, PWM duty) show up like every other module variable.
 
 ## Installation
 
 Install the integration with HACS: *HACS → ⋮ → Custom repositories* → add
 `https://github.com/jan-tdy/allsky-ha-integration` as **Integration**, then download **Allsky** and restart Home Assistant.
 
+### Original Allsky (Raspberry Pi OS)
+
+1. Make Allsky's server reachable. It is a separate service (`allskyserver`) that listens on `127.0.0.1:8090` only.
+   Let it listen on the network with a drop-in (adjust the path to your Allsky directory):
+
+   ```
+   sudo systemctl edit allskyserver
+   ```
+   ```
+   [Service]
+   ExecStart=
+   ExecStart=/home/pi/allsky/venv/bin/gunicorn --workers 1 --threads 4 --bind 0.0.0.0:8090 app:app
+   ```
+   ```
+   sudo systemctl restart allskyserver
+   ```
+
+2. Users: use the Allsky WebUI login. Alternatively the server creates the user `local` on first start and writes
+   its password to `config/myFiles/allsky_server_initial_password.txt` in the Allsky directory.
+3. In Home Assistant: *Add integration → Allsky → Allsky on Raspberry Pi OS*, enter the host, API port `8090`, the user and
+   password. The image comes from Allsky's web server (port `80`, `/current/<file>`, default `image.jpg`).
+
+Login is sent as plain HTTP, so keep this on a trusted network.
+
 ### Allsky add-on
 
-Install and start the add-on (0.8.0+) from [allsky-ha](https://github.com/jan-tdy/allsky-ha).
+Install and start the add-on from [allsky-ha](https://github.com/jan-tdy/allsky-ha).
 It announces itself: confirm the **Allsky** card under *Settings → Devices & services*. No host or token needs to be typed.
+To add it by hand choose *Allsky add-on*, port `8099` and the token from `/data/allsky-ha-api-token`.
 
-### Allsky on Raspberry Pi OS
+## Limits of Allsky's own API
 
-On the Pi that runs Allsky:
+Checked against AllskyTeam/allsky `server/` (v2026.10.01_01):
 
-```
-curl -fsSL https://raw.githubusercontent.com/jan-tdy/allsky-ha/main/standalone/install.sh | sudo bash
-```
-
-The installer prints the URL and the API token and advertises the API over mDNS (`_allsky._tcp`).
-When Home Assistant is on the same network, an **Allsky** card shows up under *Settings → Devices & services*;
-enter the token to finish. Options and details: [standalone README](https://github.com/jan-tdy/allsky-ha/tree/main/standalone).
-
-### Manual setup
-
-If nothing is discovered (different VLAN, mDNS blocked), choose **Add integration → Allsky** and enter the address,
-port `8099` and the token (`/etc/allsky-ha-api/token` on a Pi, `/data/allsky-ha-api-token` in the add-on).
-
-## Dew heater
-
-If the Allsky Dew Heater module is enabled, its values (dew point, dew margin, heater state, PWM duty) appear as sensors
-like every other module variable, so they can drive automations or a central thermal management.
+- It offers `POST /login` (JWT, valid 30 minutes), `GET /allsky/status`, `GET /allsky/start|restart|stopall|stopallsky`,
+  plus `/gpio`, `/lightning`, `/i2c`, `/onewire`, `/serial`. There is no endpoint for overlay or module variables, keogram, startrails or the current image.
+- Stop is not offered: `allskyserver.service` is `PartOf=allsky.service`, so stopping Allsky also stops the API and nothing could start it again.
+  Restart works; Home Assistant simply sees the API vanish for a moment.
+- For variables Allsky ships the `publishdata` module, which sends them to Home Assistant over MQTT.
 
 ## Development
 

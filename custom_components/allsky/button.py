@@ -21,8 +21,11 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up the control buttons."""
+    coordinator = entry.runtime_data
     async_add_entities(
-        AllskyControlButton(entry.runtime_data, action) for action in BUTTONS
+        AllskyControlButton(coordinator, action)
+        for action in BUTTONS
+        if action != ACTION_STOP or coordinator.api.supports_stop
     )
 
 

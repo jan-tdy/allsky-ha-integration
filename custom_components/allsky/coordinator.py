@@ -10,7 +10,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryAuthFailed
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
-from .api import AllskyApi, AllskyAuthError, AllskyConnectionError
+from .api import AllskyApi, AllskyAuthError, AllskyConnectionError, AllskyNativeApi
 from .const import DOMAIN, SCAN_INTERVAL
 
 _LOGGER = logging.getLogger(__name__)
@@ -24,7 +24,10 @@ class AllskyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     config_entry: AllskyConfigEntry
 
     def __init__(
-        self, hass: HomeAssistant, entry: AllskyConfigEntry, api: AllskyApi
+        self,
+        hass: HomeAssistant,
+        entry: AllskyConfigEntry,
+        api: AllskyApi | AllskyNativeApi,
     ) -> None:
         super().__init__(
             hass,
@@ -41,4 +44,4 @@ class AllskyCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except AllskyAuthError as err:
             raise ConfigEntryAuthFailed from err
         except AllskyConnectionError as err:
-            raise UpdateFailed(f"Cannot reach the Allsky add-on: {err}") from err
+            raise UpdateFailed(f"Cannot reach Allsky: {err}") from err

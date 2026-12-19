@@ -2,12 +2,11 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to Allsky",
-        "description": "Normally Allsky is found automatically. Otherwise enter its address, port (8099) and API token: the token is printed by the standalone installer, or stored in `/data/allsky-ha-api-token` for the add-on.",
-        "data": {
-          "host": "Host",
-          "port": "Port",
-          "token": "API token"
+        "title": "Add Allsky",
+        "description": "Which Allsky do you want to connect?",
+        "menu_options": {
+          "native": "Allsky on Raspberry Pi OS (original Allsky)",
+          "addon": "Allsky add-on (enter the token by hand)"
         }
       },
       "hassio_confirm": {
@@ -16,15 +15,30 @@
       },
       "reauth_confirm": {
         "title": "Re-authenticate Allsky",
-        "description": "Allsky rejected the stored token. Enter the current API token.",
+        "description": "Allsky rejected the stored credentials. Enter the current API token (add-on) or password (original Allsky).",
         "data": {
-          "token": "API token"
+          "token": "API token",
+          "password": "Password"
         }
       },
-      "zeroconf_confirm": {
-        "title": "Allsky found",
-        "description": "Allsky API found on {host}. Enter the API token printed by the installer (also in `/etc/allsky-ha-api/token` on that machine).",
+      "native": {
+        "title": "Connect to Allsky",
+        "description": "Allsky's own API listens on port 8090 and, out of the box, only on the Pi itself, see the integration README. Use the user name and password of the Allsky WebUI. The image is read from the Allsky web server (port 80), its file name is the one set in Allsky (usually image.jpg).",
         "data": {
+          "host": "Host",
+          "port": "API port",
+          "username": "Username",
+          "password": "Password",
+          "web_port": "Web server port",
+          "image_file": "Image file name"
+        }
+      },
+      "addon": {
+        "title": "Connect to the Allsky add-on",
+        "description": "Normally the add-on is found automatically. Otherwise enter its address, port (8099) and the API token from `/data/allsky-ha-api-token`.",
+        "data": {
+          "host": "Host",
+          "port": "Port",
           "token": "API token"
         }
       }
