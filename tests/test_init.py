@@ -192,3 +192,43 @@ async def test_unload(hass: HomeAssistant, api, entry: MockConfigEntry) -> None:
     await _setup(hass, entry)
     assert await hass.config_entries.async_unload(entry.entry_id)
     assert entry.state is ConfigEntryState.NOT_LOADED
+
+
+async def test_dew_heater_variables_are_enabled(
+    hass: HomeAssistant, api, entry: MockConfigEntry, state: dict[str, Any]
+) -> None:
+    for key, vtype, value, description in (
+        ("AS_DEWHEATER", "bool", True, "Dew heater on"),
+        ("AS_DEWPOINT", "temperature", 4.2, "Dew point"),
+        ("AS_DEWHEATERPWMPERCENT", "number", 35, "Heater PWM percentage"),
+    ):
+        state["variables"][key] = {
+            "key": key,
+            "value": value,
+            "type": vtype,
+            "group": "Dew",
+            "description": description,
+            "source": "allsky_dew",
+            "format": "",
+        }
+    api.clear_requests()
+    api.get(f"{BASE}/state", json=state)
+    await _setup(hass, entry)
+    registry = er.async_get(hass)
+
+    heater = registry.async_get_entity_id(
+        "binary_sensor", "allsky", f"{entry.entry_id}_var_AS_DEWHEATER"
+    )
+    assert hass.states.get(heater).state == "on"
+    assert hass.states.get(heater).attributes["device_class"] == "running"
+
+    dew_point = registry.async_get_entity_id(
+        "sensor", "allsky", f"{entry.entry_id}_var_AS_DEWPOINT"
+    )
+    assert hass.states.get(dew_point).state == "4.2"
+
+    duty = registry.async_get_entity_id(
+        "sensor", "allsky", f"{entry.entry_id}_var_AS_DEWHEATERPWMPERCENT"
+    )
+    assert hass.states.get(duty).state == "35"
+    assert hass.states.get(duty).attributes["unit_of_measurement"] == "%"

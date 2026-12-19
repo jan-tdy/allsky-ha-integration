@@ -41,6 +41,7 @@ NAMES = {
 }
 
 ENABLED_STRINGS = {"AS_DAY_OR_NIGHT"}
+HEATER_WORDS = ("HEATER", "PWM")
 
 
 @dataclass(frozen=True)
@@ -112,13 +113,32 @@ def _numeric(key: str, vtype: str, meta: dict[str, Any]) -> dict[str, Any]:
     return result
 
 
+def _dew_icon(key: str) -> str | None:
+    """Icon for the dew heater module's variables."""
+    upper = key.upper()
+    if any(word in upper for word in HEATER_WORDS):
+        return "mdi:radiator"
+    if "DEW" in upper:
+        return "mdi:thermometer-water"
+    return None
+
+
 def build_spec(key: str, meta: dict[str, Any], duplicates: set[str]) -> VariableSpec:
     """Classify a variable from the API's metadata."""
     vtype = str(meta.get("type") or "string").lower()
     name = _name(key, meta, duplicates)
     category = EntityCategory.DIAGNOSTIC if key in CONFIG_LIKE else None
+    dew_icon = _dew_icon(key)
 
     if vtype == "bool":
+        if dew_icon:
+            return VariableSpec(
+                key,
+                "binary_sensor",
+                name,
+                device_class=BinarySensorDeviceClass.RUNNING,
+                icon=dew_icon,
+            )
         return VariableSpec(
             key,
             "binary_sensor",
@@ -128,6 +148,9 @@ def build_spec(key: str, meta: dict[str, Any], duplicates: set[str]) -> Variable
         )
     if vtype in NUMERIC_TYPES:
         extra = _numeric(key, vtype, meta)
+        if dew_icon:
+            extra.setdefault("icon", dew_icon)
+            extra["enabled"] = True
         return VariableSpec(
             key,
             "sensor",

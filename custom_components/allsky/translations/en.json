@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Connect to the Allsky add-on",
-        "description": "Normally the add-on is found automatically. Enter its address and the API token from `/data/allsky-ha-api-token` only if it is not.",
+        "title": "Connect to Allsky",
+        "description": "Normally Allsky is found automatically. Otherwise enter its address, port (8099) and API token: the token is printed by the standalone installer, or stored in `/data/allsky-ha-api-token` for the add-on.",
         "data": {
           "host": "Host",
           "port": "Port",
@@ -16,7 +16,14 @@
       },
       "reauth_confirm": {
         "title": "Re-authenticate Allsky",
-        "description": "The Allsky add-on rejected the stored token. Enter the current API token.",
+        "description": "Allsky rejected the stored token. Enter the current API token.",
+        "data": {
+          "token": "API token"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Allsky found",
+        "description": "Allsky API found on {host}. Enter the API token printed by the installer (also in `/etc/allsky-ha-api/token` on that machine).",
         "data": {
           "token": "API token"
         }
