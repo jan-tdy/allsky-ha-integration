@@ -20,6 +20,8 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up keogram and startrails images."""
+    if not entry.runtime_data.api.supports_media:
+        return
     async_add_entities(
         AllskyMediaImage(hass, entry.runtime_data, kind)
         for kind in (MEDIA_KEOGRAM, MEDIA_STARTRAILS)
