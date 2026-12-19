@@ -10,6 +10,7 @@ from homeassistant.config_entries import ConfigFlow, ConfigFlowResult
 from homeassistant.const import CONF_HOST, CONF_PORT
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.service_info.hassio import HassioServiceInfo
+from homeassistant.helpers.service_info.zeroconf import ZeroconfServiceInfo
 
 from .api import AllskyApi, AllskyAuthError, AllskyConnectionError, AllskyNativeApi
 from .const import (
@@ -63,7 +64,7 @@ class AllskyConfigFlow(ConfigFlow, domain=DOMAIN):
         self, user_input: dict[str, Any] | None = None
     ) -> ConfigFlowResult:
         """Choose between an original Allsky install and the add-on."""
-        return self.async_show_menu(step_id="user", menu_options=["native", "addon"])
+        return self.async_show_menu(step_id="user", menu_options=["addon", "native"])
 
     async def async_step_native(
         self, user_input: dict[str, Any] | None = None
@@ -155,6 +156,50 @@ class AllskyConfigFlow(ConfigFlow, domain=DOMAIN):
             return self.async_create_entry(title="Allsky", data=self._discovered)
         self._set_confirm_only()
         return self.async_show_form(step_id="hassio_confirm")
+
+    async def async_step_zeroconf(
+        self, discovery_info: ZeroconfServiceInfo
+    ) -> ConfigFlowResult:
+        """Handle an Allsky API advertised over mDNS by a standalone install."""
+        hostname = discovery_info.hostname.rstrip(".").removesuffix(".local")
+        host = discovery_info.host
+        port = discovery_info.port or DEFAULT_PORT
+        unique_id = (discovery_info.properties.get("id") or hostname).lower()
+        await self.async_set_unique_id(unique_id)
+        self._abort_if_unique_id_configured(updates={CONF_HOST: host, CONF_PORT: port})
+        known = {host.lower(), hostname.lower(), f"{hostname.lower()}.local"}
+        for entry in self._async_current_entries():
+            if str(entry.data.get(CONF_HOST, "")).lower() in known:
+                return self.async_abort(reason="already_configured")
+        self._discovered = {CONF_HOST: host, CONF_PORT: port, "name": hostname}
+        self.context["title_placeholders"] = {"name": hostname}
+        return await self.async_step_zeroconf_confirm()
+
+    async def async_step_zeroconf_confirm(
+        self, user_input: dict[str, Any] | None = None
+    ) -> ConfigFlowResult:
+        """Ask for the token of the discovered Allsky API."""
+        errors: dict[str, str] = {}
+        if user_input is not None:
+            data = {
+                CONF_HOST: self._discovered[CONF_HOST],
+                CONF_PORT: self._discovered[CONF_PORT],
+                CONF_TOKEN: user_input[CONF_TOKEN].strip(),
+            }
+            errors = await self._async_validate(data)
+            if not errors:
+                return self.async_create_entry(
+                    title=f"Allsky {self._discovered['name']}", data=data
+                )
+        return self.async_show_form(
+            step_id="zeroconf_confirm",
+            data_schema=vol.Schema({vol.Required(CONF_TOKEN): str}),
+            description_placeholders={
+                "name": self._discovered["name"],
+                "host": self._discovered[CONF_HOST],
+            },
+            errors=errors,
+        )
 
     async def async_step_reauth(
         self, entry_data: Mapping[str, Any]
