@@ -2,8 +2,8 @@
   "config": {
     "step": {
       "user": {
-        "title": "Pripojenie k add-onu Allsky",
-        "description": "Add-on sa zvyčajne nájde automaticky. Adresu a API token zo súboru `/data/allsky-ha-api-token` zadaj len ak sa nenašiel.",
+        "title": "Pripojenie k Allsky",
+        "description": "Allsky sa zvyčajne nájde automaticky. Inak zadaj jeho adresu, port (8099) a API token: token vypíše inštalátor, resp. je v `/data/allsky-ha-api-token` pre add-on.",
         "data": {
           "host": "Hostiteľ",
           "port": "Port",
@@ -16,7 +16,14 @@
       },
       "reauth_confirm": {
         "title": "Znovu overiť Allsky",
-        "description": "Add-on Allsky odmietol uložený token. Zadaj aktuálny API token.",
+        "description": "Allsky odmietlo uložený token. Zadaj aktuálny API token.",
+        "data": {
+          "token": "API token"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Nájdený Allsky",
+        "description": "Na {host} bolo nájdené Allsky API. Zadaj API token vypísaný inštalátorom (je aj v `/etc/allsky-ha-api/token` na tom zariadení).",
         "data": {
           "token": "API token"
         }

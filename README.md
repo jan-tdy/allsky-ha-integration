@@ -1,8 +1,10 @@
 # Allsky for Home Assistant
 
 Unofficial Home Assistant integration for [Allsky](https://github.com/AllskyTeam/allsky).
-It talks to the [allsky-ha add-on](https://github.com/jan-tdy/allsky-ha) (version 0.8.0 or newer),
-which runs the unmodified Allsky software inside Home Assistant OS.
+It talks to the REST API of either
+
+- the [allsky-ha add-on](https://github.com/jan-tdy/allsky-ha) (0.8.0 or newer), which runs Allsky inside Home Assistant OS, or
+- a [standalone API](https://github.com/jan-tdy/allsky-ha/tree/main/standalone) installed next to the original Allsky on Raspberry Pi OS, while Home Assistant runs on another machine (add-on 0.8.1 or newer repository).
 
 Not affiliated with or endorsed by the Allsky Team.
 
@@ -25,17 +27,35 @@ Stopping capture from Home Assistant keeps it stopped until you press **Start** 
 
 ## Installation
 
-1. Install and start the Allsky add-on (0.8.0+) from [allsky-ha](https://github.com/jan-tdy/allsky-ha).
-2. Install this integration with HACS: *HACS → ⋮ → Custom repositories* → add
-   `https://github.com/jan-tdy/allsky-ha-integration` as **Integration**, then download **Allsky**.
-3. Restart Home Assistant.
-4. The add-on announces itself: confirm the **Allsky** card under *Settings → Devices & services*.
-   No host or token needs to be typed.
+Install the integration with HACS: *HACS → ⋮ → Custom repositories* → add
+`https://github.com/jan-tdy/allsky-ha-integration` as **Integration**, then download **Allsky** and restart Home Assistant.
+
+### Allsky add-on
+
+Install and start the add-on (0.8.0+) from [allsky-ha](https://github.com/jan-tdy/allsky-ha).
+It announces itself: confirm the **Allsky** card under *Settings → Devices & services*. No host or token needs to be typed.
+
+### Allsky on Raspberry Pi OS
+
+On the Pi that runs Allsky:
+
+```
+curl -fsSL https://raw.githubusercontent.com/jan-tdy/allsky-ha/main/standalone/install.sh | sudo bash
+```
+
+The installer prints the URL and the API token and advertises the API over mDNS (`_allsky._tcp`).
+When Home Assistant is on the same network, an **Allsky** card shows up under *Settings → Devices & services*;
+enter the token to finish. Options and details: [standalone README](https://github.com/jan-tdy/allsky-ha/tree/main/standalone).
 
 ### Manual setup
 
-If discovery does not show up (Allsky running somewhere else than a Supervisor add-on), add the integration manually
-and enter the add-on's address, port `8099` and the token from `/data/allsky-ha-api-token`.
+If nothing is discovered (different VLAN, mDNS blocked), choose **Add integration → Allsky** and enter the address,
+port `8099` and the token (`/etc/allsky-ha-api/token` on a Pi, `/data/allsky-ha-api-token` in the add-on).
+
+## Dew heater
+
+If the Allsky Dew Heater module is enabled, its values (dew point, dew margin, heater state, PWM duty) appear as sensors
+like every other module variable, so they can drive automations or a central thermal management.
 
 ## Development
 

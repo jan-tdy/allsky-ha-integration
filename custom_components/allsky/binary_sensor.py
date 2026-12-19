@@ -79,6 +79,8 @@ class AllskyVariableBinarySensor(AllskyEntity, BinarySensorEntity):
         self._attr_name = spec.name
         self._attr_entity_registry_enabled_default = spec.enabled
         self._attr_entity_category = spec.category
+        self._attr_device_class = spec.device_class
+        self._attr_icon = spec.icon
 
     @property
     def is_on(self) -> bool | None:
