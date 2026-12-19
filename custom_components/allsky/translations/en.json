@@ -5,8 +5,8 @@
         "title": "Add Allsky",
         "description": "Which Allsky do you want to connect?",
         "menu_options": {
-          "native": "Allsky on Raspberry Pi OS (original Allsky)",
-          "addon": "Allsky add-on (enter the token by hand)"
+          "addon": "Allsky add-on or standalone API (token)",
+          "native": "Allsky's own API (user and password)"
         }
       },
       "hassio_confirm": {
@@ -34,11 +34,18 @@
         }
       },
       "addon": {
-        "title": "Connect to the Allsky add-on",
-        "description": "Normally the add-on is found automatically. Otherwise enter its address, port (8099) and the API token from `/data/allsky-ha-api-token`.",
+        "title": "Connect to Allsky with a token",
+        "description": "Enter the address, port (8099) and API token. The token is printed by the standalone installer, stored in `/etc/allsky-ha-api/token`, or in `/data/allsky-ha-api-token` for the add-on.",
         "data": {
           "host": "Host",
           "port": "Port",
+          "token": "API token"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Allsky found",
+        "description": "Allsky API found on {host}. Enter the API token printed by the installer (also in `/etc/allsky-ha-api/token` on that machine).",
+        "data": {
           "token": "API token"
         }
       }

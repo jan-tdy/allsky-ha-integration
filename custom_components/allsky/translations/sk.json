@@ -5,8 +5,8 @@
         "title": "Pridať Allsky",
         "description": "Ku ktorému Allsky sa chceš pripojiť?",
         "menu_options": {
-          "native": "Allsky na Raspberry Pi OS (pôvodný Allsky)",
-          "addon": "Add-on Allsky (token zadám ručne)"
+          "addon": "Add-on Allsky alebo standalone API (token)",
+          "native": "Vlastné API Allsky (meno a heslo)"
         }
       },
       "hassio_confirm": {
@@ -34,11 +34,18 @@
         }
       },
       "addon": {
-        "title": "Pripojenie k add-onu Allsky",
-        "description": "Add-on sa zvyčajne nájde automaticky. Inak zadaj jeho adresu, port (8099) a API token zo súboru `/data/allsky-ha-api-token`.",
+        "title": "Pripojenie k Allsky tokenom",
+        "description": "Zadaj adresu, port (8099) a API token. Token vypíše standalone inštalátor, je v `/etc/allsky-ha-api/token`, resp. v `/data/allsky-ha-api-token` pre add-on.",
         "data": {
           "host": "Hostiteľ",
           "port": "Port",
+          "token": "API token"
+        }
+      },
+      "zeroconf_confirm": {
+        "title": "Nájdený Allsky",
+        "description": "Na {host} bolo nájdené Allsky API. Zadaj API token vypísaný inštalátorom (je aj v `/etc/allsky-ha-api/token` na tom zariadení).",
+        "data": {
           "token": "API token"
         }
       }
